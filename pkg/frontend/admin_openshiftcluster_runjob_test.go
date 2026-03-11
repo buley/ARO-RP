@@ -23,10 +23,16 @@ import (
 	"github.com/Azure/ARO-RP/pkg/env"
 	"github.com/Azure/ARO-RP/pkg/frontend/adminactions"
 	"github.com/Azure/ARO-RP/pkg/metrics/noop"
+	utilkubernetes "github.com/Azure/ARO-RP/pkg/util/kubernetes"
 	mock_adminactions "github.com/Azure/ARO-RP/pkg/util/mocks/adminactions"
 )
 
 func TestAdminPostRunJob(t *testing.T) {
+	// Speed up retries so failure-path tests do not sleep between attempts.
+	oldRetryDelay := utilkubernetes.RetryDelay
+	utilkubernetes.RetryDelay = 0
+	t.Cleanup(func() { utilkubernetes.RetryDelay = oldRetryDelay })
+
 	mockSubID := "00000000-0000-0000-0000-000000000000"
 	mockTenantID := "00000000-0000-0000-0000-000000000000"
 	method := http.MethodPost

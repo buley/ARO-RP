@@ -81,12 +81,12 @@ func (f *frontend) _postAdminOpenShiftClusterEtcdAnalysis(ctx context.Context, r
 		return api.NewCloudError(http.StatusNotFound, api.CloudErrorCodeResourceNotFound, "",
 			fmt.Sprintf("The Resource '%s/%s' under resource group '%s' was not found.", resType, resName, resGroupName))
 	case err != nil:
-		return err
+		return fmt.Errorf("fetching cluster document: %w", err)
 	}
 
 	k, err := f.kubeActionsFactory(log, f.env, doc.OpenShiftCluster)
 	if err != nil {
-		return err
+		return fmt.Errorf("creating kube actions: %w", err)
 	}
 
 	opCtx, opCancel := context.WithTimeout(ctx, adminActionStreamTimeout)
